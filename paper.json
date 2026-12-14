@@ -14,7 +14,7 @@
   "tex": "paper/main.tex",
   "problemSources": [
     {
-      "label": "ICLR 2026 · §5, treewidth questions, proceedings p. 10",
+      "label": "ICLR 2026 · Bhore–Khazaliya–Mc Inerney, §5, p. 10",
       "url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/b47c9f5cdfaad52e14f6d6fbb4553719-Paper-Conference.pdf#page=10"
     },
     {
@@ -23,5 +23,6 @@
     }
   ],
   "verification": "Lean 4.33.1 and five standard-axiom checks certify finite crown and negative-representative ingredients. Exact Python checks; the end-to-end FPT proof is in the manuscript.",
-  "aiDisclosure": "AI tools materially assisted research, review, and preparation; no external peer review is claimed."
+  "aiDisclosure": "AI tools materially assisted research, review, and preparation; no external peer review is claimed.",
+  "zenodoDoi": "10.5281/zenodo.25215983"
 }
