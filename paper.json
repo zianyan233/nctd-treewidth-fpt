@@ -1,0 +1,27 @@
+{
+  "title": "Fixed-Parameter Algorithms for Non-Clashing Teaching on Bounded-Treewidth Incidence Graphs",
+  "status": "preprint",
+  "authors": [
+    {
+      "name": "Yuanhongde Wang",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "date": "2026-12-15",
+  "version": "1.0.0",
+  "license": "MIT",
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "problemSources": [
+    {
+      "label": "ICLR 2026 · §5, treewidth questions, proceedings p. 10",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/b47c9f5cdfaad52e14f6d6fbb4553719-Paper-Conference.pdf#page=10"
+    },
+    {
+      "label": "Source paper, author version v2 · §5, PDF p. 15",
+      "url": "https://arxiv.org/pdf/2602.00657v2#page=15"
+    }
+  ],
+  "verification": "Lean 4.33.1 and five standard-axiom checks certify finite crown and negative-representative ingredients. Exact Python checks; the end-to-end FPT proof is in the manuscript.",
+  "aiDisclosure": "AI tools materially assisted research, review, and preparation; no external peer review is claimed."
+}

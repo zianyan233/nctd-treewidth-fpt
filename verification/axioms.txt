@@ -1,0 +1,5 @@
+'NCTD.omittedOfProfile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCTD.crownWitnessInjOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCTD.crownBothDegrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCTD.separatedIffResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCTD.canonicalReplacement' depends on axioms: [propext, Classical.choice, Quot.sound]

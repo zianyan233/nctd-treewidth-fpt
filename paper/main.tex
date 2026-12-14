@@ -1,0 +1,412 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\IfFileExists{fonts/lmroman10-regular.otf}{
+\setmainfont{lmroman10-regular.otf}[Path=fonts/,BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setmathfont{latinmodern-math.otf}[Path=fonts/]
+}{\setmainfont{Latin Modern Roman}\setmathfont{Latin Modern Math}}
+\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\rule{.65ex}{.65ex}\par}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\td}{\operatorname{td}}
+\newcommand{\vi}{\operatorname{vi}}
+\newcommand{\nct}{\mathrm{NCTD}}
+\newcommand{\NNCT}{\textnormal{\textsc{N-NCTD}}}
+\newcommand{\Pos}{\mathrm{Pos}}
+\newcommand{\Neg}{\mathrm{Neg}}
+\newcommand{\Teach}{\mathrm{Teach}}
+\newcommand{\Conn}{\mathrm{Conn}}
+\newcommand{\Home}{\mathrm{Home}}
+\newcommand{\FPT}{\mathrm{FPT}}
+\title{Fixed-Parameter Algorithms for Non-Clashing Teaching\\
+  on Bounded-Treewidth Incidence Graphs}
+\author{Yuanhongde Wang\\
+  \small \href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}
+\date{14 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given an explicit finite binary concept class, consider the bipartite graph
+joining each concept to its positive examples. We prove that computing
+non-clashing teaching dimension is fixed-parameter tractable in the
+treewidth of this incidence graph, both with positive examples only and
+with positive and negative examples. The positive case admits a direct
+logical encoding; negative examples do not correspond to edges of the
+incidence graph. We bound the budget by a crown argument and replace
+negative examples at separators so that only a bounded number of
+\emph{distinct} examples cross any bag. A monadic second-order certificate
+then broadcasts each such example from its home to all concepts that use
+it. Doubling the bags of a decomposition transfers both algorithms to
+closed neighborhoods in graphs. This answers the two treewidth questions
+in Section~5 of Bhore, Khazaliya, and Mc Inerney (ICLR 2026) in the
+tractable direction and also gives the mixed-case tractability in vertex
+integrity and treedepth asked for there.
+\end{abstract}
+
+\section{Problem and theorem}
+Bhore, Khazaliya, and Mc Inerney~\cite[Section~5, p.~10]{iclr26} ask
+for the parameterized complexity of positive and mixed non-clashing
+teaching for closed neighborhoods, and expect $\mathrm{W}[1]$-hardness
+for treewidth. Here an instance consists of a finite simple graph $G$,
+an arbitrary selected family of its closed neighborhoods, and a budget
+$k$; it need not use every neighborhood. For positive teaching the samples
+selected for a concept must belong to it. In the mixed version the samples
+may bear either label.
+
+We work with a finite set $C$ of distinct binary concepts on a finite
+example set $X$. Regard $C$ and $X$ as disjoint sorts, and let $H$ have an
+edge $cx$ precisely when $x$ belongs to $c$. Put $P(c)=N_H(c)\subseteq X$.
+The input is explicit: an incidence graph, or an equivalent table of
+binary labels. Repeated identical concept rows, if listed, are identified,
+without removing any example. A teaching map consists of sets
+\[
+ A_c\subseteq P(c),\qquad B_c\subseteq X\mathbin{\backslash} P(c),\qquad
+ |A_c|+|B_c|\leq k \quad (c\in C).
+\]
+It is non-clashing if every distinct pair $c,d$ has a selected example in
+$P(c)\mathbin{\triangle} P(d)$, selected by at least one of $c,d$. In the
+positive problem all $B_c$ are empty. Equivalently, the four possible
+directional witnesses for a pair are
+\begin{equation}
+ A_c\mathbin{\backslash} P(d),\quad A_d\mathbin{\backslash} P(c),\quad
+ B_c\cap P(d),\quad B_d\cap P(c);
+ \label{eq:witnesses}
+\end{equation}
+at least one must be nonempty.
+
+\begin{theorem}\label{thm:main}
+Given the explicit positive incidence graph $H$ and a nonnegative integer
+budget $k$, the positive and mixed non-clashing teaching decision problems
+are fixed-parameter tractable in $s=\tw(H)$, independent of $k$.
+Their respective optimum budgets and witnessing maps can also be found
+in fixed-parameter tractable time in $s$.
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+For an arbitrary selected family of closed neighborhoods of a graph $G$,
+the problems $\NNCT^+$ and $\NNCT$ are in $\FPT$ parameterized by $\tw(G)$.
+In particular, the mixed problem is also in $\FPT$ parameterized by
+vertex integrity or treedepth. Unless $\FPT=\mathrm{W}[1]$, the
+predicted treewidth hardness therefore does not hold.
+\end{corollary}
+
+The distinction from graph \emph{balls} is important. Ganian et
+al.~\cite[Theorem~19]{iclr25} prove a treewidth-parameter hardness consequence
+for the positive ball problem; our graph-to-incidence bound uses closed
+neighborhoods and does not apply to arbitrary-radius balls. General
+planar graphs have unbounded treewidth, so our result also does not give
+a polynomial-time algorithm for the separate question about planarity.
+Indeed, Khazaliya and Kuske~\cite{planar} obtain NP-completeness at
+budget one for both variants on planar neighborhood instances.
+
+\section{A crown caps the budget}\label{sec:crown}
+Every nonempty subgraph of a graph of treewidth $s$ has a vertex of
+degree at most $s$. To see this, restrict the bags to the subgraph and
+repeatedly delete leaf bags contained in their neighbor. If only one bag
+remains, all vertices occur there. Otherwise a remaining leaf bag
+contains a vertex absent from its neighbor, hence absent from every
+other bag, and that vertex has all its neighbors in the leaf bag.
+
+For each $c\in C$ choose an inclusion-minimal $F_c\subseteq P(c)$ with
+\begin{equation}
+ F_c\subseteq P(d)\ \Longrightarrow\ P(c)\subseteq P(d)
+ \qquad\text{for every }d\in C.                       \label{eq:profile}
+\end{equation}
+Such a set exists because $P(c)$ itself works. If neither $F_c$ nor $F_d$
+distinguishes the pair, \eqref{eq:profile} in both directions forces
+$P(c)=P(d)$, so the sets $F_c$ form a positive non-clashing map.
+
+For $F=F_c$ and each $x\in F$, minimality supplies a $d_x$ containing
+$F\mathbin{\backslash}\{x\}$ but not all of $P(c)$. Thus $d_x$ must omit $x$ by
+\eqref{eq:profile}, and the $d_x$ are pairwise distinct: for $x\ne y$,
+$d_x$ contains $y$ while $d_y$ omits it. The induced graph on
+$\{d_x:x\in F\}$ and $F$ is a complete bipartite graph with the
+diagonal matching removed. If $F\ne\varnothing$, both sides have
+minimum degree exactly $|F|-1$, so $|F|\leq s+1$. The bound holds for
+empty $F$ as well. Both decisions are therefore YES when $k\geq s+1$,
+while $k=0$ is YES exactly if $|C|\leq 1$. A witnessing map in the
+former case can be constructed directly: start each $F_c$ at $P(c)$,
+test a one-example deletion by scanning \eqref{eq:profile} over all
+rows, and repeat until no deletion is possible. This yields
+inclusion-minimal $F_c$ since \eqref{eq:profile} is preserved by
+adding examples within $P(c)$. There are only polynomially many tests.
+The empty teaching sets witness the latter YES case. We may assume
+$1\leq k\leq s+1$.
+
+\section{Few concepts can depend entirely on negative samples at one bag}
+Let $p=s+1$, $q=2k$, and
+\[
+ R=(q+1)^{q(2p-1)+1}.
+\]
+This is an explicit upper bound on the $q$-color Ramsey number for a
+clique of order $2p$. Indeed, from an ordered set of this size greedily
+choose the least remaining vertex $q(2p-1)+1$ times, restricting the choices after
+each nonfinal vertex to a largest monochromatic forward class.
+When the current size is at least $(q+1)^a$, the next class has
+at least $((q+1)^a-1)/q\geq(q+1)^{a-1}$ vertices. Among the
+$q(2p-1)$ nonfinal vertices at least $2p-1$ have the same forward
+color; together with the last vertex they give the clique.
+
+Fix a valid teaching map. Suppose no pair in a group $U\subseteq C$
+is distinguished by positive selections. Order its concepts; for
+each $c<d$, record a direction in \eqref{eq:witnesses} and the index
+of an available negative witness in that direction, using any fixed
+ordering of each $B_c$. This is a $2k$-coloring of pairs. If
+$|U|\geq R$, a monochromatic clique of order $2p$, ordered or
+reverse-ordered according to its direction, yields $c_1,\ldots,c_{2p}$
+and an example $x_i\in B_{c_i}$ at the common index for each $i<2p$.
+We have $x_i\in P(c_j)$ for every $j>i$ and
+$x_i\notin P(c_i)$. The first $p$ of these $x_i$ are distinct; for
+$i<j\leq p$, they differ on membership in $P(c_j)$. They and the
+last $p$ concept vertices form a $K_{p,p}$ subgraph of $H$, contrary to
+the minimum-degree property. Thus $|U|\leq R-1$.
+
+For a bag with vertex set $S$, put
+\[
+ U_S=\{c\in C:A_c\subseteq S\}.
+\]
+Group these concepts by the trace $P(c)\cap S$. Within each group the
+positive selections cannot distinguish a pair. There are at most
+$2^{|S|}$ groups, hence
+\begin{equation}
+ |U_S|\leq 2^{s+1}(R-1).                              \label{eq:small}
+\end{equation}
+This also includes concepts with empty positive sets.
+
+\section{Rank-minimal negative selections and broadcasting}
+Use a rooted binary tree decomposition $D$ of width $s$ for $H$.
+Any tree decomposition can be made binary by replacing a node with
+a chain of copies of its bag and distributing its children. Fix a
+home bag $h(v)$ containing each original vertex $v$. For a bag $b$
+with vertex set $S$, a vertex outside $S$ occurs wholly in one
+component of $D-b$, its \emph{branch}. There is no incidence edge
+between vertices outside $S$ in different branches, since an
+edge-containing bag would have to be in both.
+
+Fix the positive selections of some valid map. Among valid maps
+with these choices and budget at most $k$, choose one minimizing
+the sum of negative example ranks, with one strictly positive
+rank per example and distinct ranks for distinct examples. This
+auxiliary existence argument does not ask the algorithm to find
+a minimizing map.
+
+For a negative selection $x\in B_c$, call a rival $d\ne c$
+\emph{relevant} if $x\in P(d)$, $A_c\subseteq P(d)$, and
+$A_d\subseteq P(c)$. This includes all pairs on which this occurrence
+of $x$ could matter, including those with another negative witness.
+Consider a bag $b$ on the path from $h(c)$ to $h(x)$. If neither
+endpoint is in its set $S$, the two vertices lie in separate branches.
+Every relevant rival is either in $S$ or in $x$'s branch, because it
+is adjacent to $x$.
+
+If some relevant rival $d$ is in $x$'s branch, then
+$A_c\subseteq P(c)\cap P(d)\subseteq S$ since no common neighbor
+of $c,d$ outside $S$ can be in both branches. Thus $c\in U_S$.
+Otherwise all relevant rivals lie in $S$. Let $x^*$ be the
+least-ranked example in $x$'s branch having the same incidence trace in
+$S$ as $x$. The example $x$ is a candidate, so $x^*$ exists.
+It is negative for $c$ and is positive for every relevant rival.
+If $x^*\ne x$, replacing $x$ by $x^*$, or deleting $x$ if $x^*$ was
+already selected, preserves all pair constraints; the positive sets
+and all untouched negative occurrences remain valid. The replacement
+cannot increase the budget and strictly reduces the positive rank sum.
+Consequently $x=x^*$ in this case.
+
+For each distinct example $x$ selected negatively, let $D_x$ be the
+union of the paths from its home $h(x)$ to all $h(c)$ with $x\in B_c$.
+It is a connected subtree, allowing a single node. At a bag $b$ at
+most
+\begin{equation}
+ M=(s+1)+k(s+1)+k\,2^{s+1}(R-1)+3\,2^{s+1}             \label{eq:M}
+\end{equation}
+different subtrees $D_x$ occur. For each $x$ with $b\in D_x$ choose
+a selecting $c$ whose path uses $b$. The four terms in \eqref{eq:M}
+count, respectively, $x\in S$; $c\in S$; $c\in U_S$ by
+\eqref{eq:small}; or $x$ the least-ranked representative of one
+branch and trace. The last term uses binary rootedness, hence
+undirected degree at most three. This bound is on distinct examples,
+not the number of paths, which need not be bounded.
+
+The subtrees have an intersection-proper coloring with $M$ colors.
+The top of a nonempty subtree is its unique node nearest the root and
+is an ancestor of each of its nodes. Process subtrees by nondecreasing
+top depth. An earlier subtree intersecting the current one contains
+the current top: both tops lie on the root path to an intersection
+node, and the path within the earlier subtree from its top to that
+node passes through the current top. Therefore at most $M-1$ earlier
+subtrees conflict with the current subtree and greedy coloring works.
+
+\section{Monadic second-order model checking}\label{sec:mso}
+Expand $H$ to a fixed finite relational structure $K$, retaining
+original binary incidences and unary predicates for the two sorts.
+For each node of $D$ add a vertex of sort Bag. Add the binary relation
+$\Home$ between an original vertex and its unique home. Introduce
+a vertex of sort TreeEdge for each edge of $D$, with a binary
+endpoint relation to its two bags. Introduce a vertex of sort PosEdge
+for each edge of $H$, similarly related to its original endpoints.
+
+The Gaifman graph of $K$ has treewidth at most $s+2$.
+At a node $b$ augment its original bag by its own Bag vertex and
+that of its parent (omitting the parent at the root). Any Bag vertex
+occurs at its own node and its children, a connected star.
+This covers all $\Home$ pairs and original incidence edges.
+Attach a leaf bag of size three for each TreeEdge vertex and its
+endpoints at the child side of that edge; attach another size-three
+leaf for each PosEdge vertex and its endpoints at an original bag
+covering the edge. The original vertices retain connected supports.
+
+The sentence chooses a monadic set $F$ of PosEdge vertices. For
+each $j\in\{1,\ldots,M\}$ it also chooses a set $E_j$ of TreeEdge
+vertices, a source set $L_j\subseteq C$, and a destination set
+$R_j\subseteq X$. Using the represented tree edges in $E_j$ only,
+let $\Conn_j(b,b')$ mean reachable, including the case $b=b'$.
+This is monadic second-order definable: every set of Bag vertices
+containing $b$ but not $b'$ has a selected edge crossing to its
+complement. Define
+\[
+\begin{split}
+ \Pos(c,x)&\iff\text{a PosEdge vertex in }F\text{ has endpoints }c,x,\\
+ \Neg(c,x)&\iff\bigvee_{j=1}^M
+   [c\in L_j\ \wedge\ x\in R_j\ \wedge\ \Conn_j(h(c),h(x))],\\
+ \Teach(c,x)&\iff \Pos(c,x)\ \vee\ \Neg(c,x).
+\end{split}
+\]
+The notation $h(v)$ abbreviates first-order quantification using
+$\Home$. Impose the following:
+\begin{enumerate}
+\item For each $c\in L_j$, its component in the chosen tree edges
+contains the home of exactly one example in $R_j$. Uniqueness is of
+the example vertex, not just of its home.
+\item Whenever $\Neg(c,x)$ holds there is no incidence edge $cx$.
+\item For each $c$ there are not $k+1$ pairwise distinct $x$ for
+which $\Teach(c,x)$ holds.
+\item For all distinct $c,d$ there exists an $x$ with
+$\Teach(c,x)\vee\Teach(d,x)$ that is incident to exactly one of $c,d$.
+\end{enumerate}
+All finite disjunctions or cardinality conditions can be unrolled.
+In the positive case omit the negative relations entirely (or set all
+$L_j$ empty).
+
+A satisfying assignment decodes a valid teaching map by definition.
+Conversely, take a rank-minimal map as above. Select its positive
+incidence edge vertices as $F$. For a fixed color let $E_j$ contain
+all tree edges of its $D_x$, choose all corresponding examples as
+$R_j$, and put all their selecting concepts in $L_j$. Same-colored
+subtrees are node-disjoint. If two are adjacent, their joining edge
+is not selected: no one subtree of that color contains both endpoints.
+Thus their components remain separate even in the union of all selected
+edges. The decoding recovers exactly the intended negative selections.
+This includes single-node subtrees and several distinct original
+vertices with the same home bag.
+
+A decomposition of optimal width can be obtained by applying the
+effective treewidth procedure of Bodlaender~\cite{bodlaender}
+successively from width zero to the first success; empty input
+can be settled directly. The expansion has polynomial size and the
+sentence is an effective function of $s$, because $k\leq s+1$.
+Apply monadic second-order model checking on bounded treewidth
+\cite{courcellemosbah}. For a formulation stated only for colored
+graphs, represent each tuple of a binary relation by a relation-colored
+node between two position-colored port vertices adjacent to its original
+endpoints. The roles recover directed tuples, and unary relations are
+vertex colors. Each triple of new vertices can share one leaf bag
+with the two original endpoints of its tuple, giving width at most
+$\max(4,s+2)$ and an effective sentence translation. Thus the use of
+binary relation labels does not change the parameter argument.
+To recover a satisfying monadic assignment, give each existential
+set two unary annotation predicates, recording already fixed positive
+and negative membership bits. The sentence requires the first
+predicate to be a subset of that set and the second to be disjoint
+from it. Fix each as-yet-unset bit in turn by testing one value,
+keeping it if satisfiable and otherwise keeping the other.
+Unary annotations do not change the Gaifman graph; the number of
+annotations depends only on $s$, and the number of tests is
+polynomial for fixed $s$. Trying budgets up through $s+1$ (or binary-searching them)
+gives the optimum and a witness in fixed-parameter tractable time.
+This proves Theorem~\ref{thm:main}.
+
+\section{Closed neighborhoods and related parameters}
+Take a width-$t$ decomposition of $G$. For every selected distinct
+closed neighborhood choose one representative $v$ and create
+its concept vertex $c_v$; for every vertex $w$ of $G$ create an
+example vertex $x_w$. Put $c_vx_w$ in $H$ if and only if $w=v$
+or $vw\in E(G)$. An original bag $S$ is replaced by its two
+copies, retaining a concept copy only for chosen representatives.
+Its size is at most $2(t+1)$. Incidence edges are covered by the
+original vertex bag for equality or by an original edge-containing
+bag otherwise. Occurrence subtrees are unchanged when a copy is
+present, so $\tw(H)\leq 2t+1$. This does not remove any original
+graph vertex as an example.
+
+For vertex integrity on a nonempty graph, choose a modulator $S$
+attaining $\vi(G)=|S|+\max_Z |Z|$, with $Z$ running through
+components of $G-S$ and the empty maximum interpreted as zero.
+Use the bag $S$ and one attached bag $S\cup Z$ per component.
+Thus $\tw(G)\leq\vi(G)-1$. A rooted forest witnessing treedepth
+gives a decomposition with, for each vertex, its root-to-vertex
+path as a bag; join the forest components with an empty bag.
+Each edge joins an ancestor to a descendant, so
+$\tw(G)\leq\td(G)-1$. These facts and Theorem~\ref{thm:main}
+give Corollary~\ref{cor:main}. No bound on optimal parameter dependence
+is claimed.
+
+\section{Reproducibility and scope}
+The statements above are an end-to-end mathematical proof using
+the effective treewidth and MSO theorems. They are not claims about
+the graph-ball problem, the general NCTD versus VC-dimension
+inequality, or the tightness question in the final paragraphs of
+the ICLR source. The accompanying Lean sources isolate witness
+extraction, injectivity, both crown degrees, and residual-replacement
+validity and budget. They do not formalize the Ramsey argument,
+separator-congestion proof, MSO proof, or the FPT conclusion.
+The supplied exact Python fixtures check separate finite instances
+of the crown and the replacement and distinguish the positive and
+mixed values on a four-cycle. The fixtures passed with Python 3. A clean Lean 4.33.1 build with pinned
+Mathlib passed five axiom probes, using only the standard axioms.
+These checks do not verify the full result.
+
+\paragraph{AI-use disclosure.}
+AI assistance was used in developing and editing this preprint,
+in preparing the verification materials, and in a separate
+mathematical review. The review is not external peer review.
+
+\begin{thebibliography}{9}
+
+\bibitem{iclr26}
+S.~Bhore, L.~Khazaliya, and F.~Mc Inerney.
+Non-clashing teaching in graphs: Algorithms, complexity, and bounds.
+\emph{ICLR}, 2026.
+\href{https://proceedings.iclr.cc/paper_files/paper/2026/file/b47c9f5cdfaad52e14f6d6fbb4553719-Paper-Conference.pdf}{Proceedings paper};
+\href{https://arxiv.org/abs/2602.00657v2}{arXiv:2602.00657v2}.
+
+\bibitem{iclr25}
+R.~Ganian, L.~Khazaliya, F.~Mc Inerney, and M.~Rocton.
+The computational complexity of positive non-clashing teaching in graphs.
+\emph{ICLR}, 2025.
+\href{https://arxiv.org/abs/2503.07665}{arXiv:2503.07665}.
+
+\bibitem{planar}
+L.~Khazaliya and C.~Kuske.
+On collusion-free teaching in planar graphs.
+\href{https://arxiv.org/abs/2610.18714}{arXiv:2610.18714}, 2026.
+
+\bibitem{bodlaender}
+H.~L.~Bodlaender.
+A linear-time algorithm for finding tree-decompositions of small treewidth.
+\emph{SIAM Journal on Computing}, 25(6):1305--1317, 1996.
+\href{https://doi.org/10.1137/S0097539793251219}{doi:10.1137/S0097539793251219}.
+
+\bibitem{courcellemosbah}
+B.~Courcelle and M.~Mosbah.
+Monadic second-order evaluations on tree-decomposable graphs.
+\emph{Theoretical Computer Science}, 109(1--2):49--82, 1993.
+\href{https://doi.org/10.1016/0304-3975(93)90064-Z}{doi:10.1016/0304-3975(93)90064-Z}.
+
+\end{thebibliography}
+\end{document}
